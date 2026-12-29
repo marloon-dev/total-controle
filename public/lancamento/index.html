@@ -87,7 +87,11 @@ details[open] summary:after{transform:rotate(45deg)}
 details p{color:var(--muted);margin:10px 0 0;font-size:15px}
 
 .baixar{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:900px;margin:0 auto}
-.bx{display:flex;flex-direction:column;gap:2px;padding:20px 22px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line);transition:box-shadow .2s,transform .2s}
+.bx{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 22px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line);transition:box-shadow .2s,transform .2s}
+.bx-main{display:flex;flex-direction:column;gap:2px}.bx-main:after{content:"";position:absolute;inset:0;border-radius:14px}
+.bx-alt{position:relative;z-index:1;color:var(--muted);font-size:12.5px}.bx-alt a{color:#0b8a7c;text-decoration:underline;text-underline-offset:2px}
+.bx.seu{box-shadow:0 0 0 2px var(--acc),0 12px 28px rgba(17,174,157,.14)}
+.bx.seu:before{content:"O seu sistema";position:absolute;top:-10px;right:14px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px}
 .bx:hover{box-shadow:0 0 0 1px #bfe3dc,0 12px 28px rgba(24,45,77,.07);transform:translateY(-2px)}
 .bx b{color:var(--ink);font-size:16.5px}.bx span{color:var(--muted);font-size:13.5px}
 @media(max-width:900px){.baixar{grid-template-columns:1fr 1fr}}
@@ -279,14 +283,16 @@ img{height:auto}
   <div class="wrap">
     <div class="tit"><small>Descarregar</small><h2>Use onde trabalha</h2><p>A mesma conta e os mesmos dados em todos os aparelhos.</p></div>
     <div class="baixar">
-      <a class="bx" href="../"><b>Navegador</b><span>Qualquer aparelho, sem instalar</span></a>
-      <a class="bx" href="https://github.com/marloon-dev/total-controle/releases/latest/download/Total-Controle-android.apk"><b>Android</b><span>APK</span></a>
-      <a class="bx" href="https://github.com/marloon-dev/total-controle/releases/latest/download/Total-Controle-mac.dmg"><b>Mac</b><span>Apple Silicon e Intel</span></a>
-      <a class="bx" href="https://github.com/marloon-dev/total-controle/releases/latest/download/Total-Controle-windows-setup.exe"><b>Windows</b><span>Instalador</span></a>
-      <a class="bx" href="https://github.com/marloon-dev/total-controle/releases/latest/download/Total-Controle-linux.AppImage"><b>Linux</b><span>AppImage</span></a>
-      <a class="bx" href="../"><b>iPhone e iPad</b><span>Safari → Partilhar → Adicionar ao ecrã principal</span></a>
+      <div class="bx" data-so="web"><a class="bx-main" href="../"><b>Navegador</b><span>Qualquer aparelho, sem instalar</span></a></div>
+      <div class="bx" data-so="android"><a class="bx-main" href="https://github.com/marloon-dev/total-controle/releases/latest/download/Total-Controle-android.apk" download><b>Android</b><span>APK para instalar</span></a></div>
+      <div class="bx" data-so="mac"><a class="bx-main" href="https://github.com/marloon-dev/total-controle/releases/latest/download/Total-Controle-mac.dmg" download><b>Mac</b><span>Apple Silicon e Intel · .dmg</span></a></div>
+      <div class="bx" data-so="windows"><a class="bx-main" href="https://github.com/marloon-dev/total-controle/releases/latest/download/Total-Controle-windows-setup.exe" download><b>Windows</b><span>Instalador .exe</span></a>
+        <small class="bx-alt">Também em <a href="https://github.com/marloon-dev/total-controle/releases/latest/download/Total-Controle-windows.msi" download>.msi</a></small></div>
+      <div class="bx" data-so="linux"><a class="bx-main" href="https://github.com/marloon-dev/total-controle/releases/latest/download/Total-Controle-linux.AppImage" download><b>Linux</b><span>AppImage (qualquer distribuição)</span></a>
+        <small class="bx-alt">Também em <a href="https://github.com/marloon-dev/total-controle/releases/latest/download/Total-Controle-linux.deb" download>.deb</a> · <a href="https://github.com/marloon-dev/total-controle/releases/latest/download/Total-Controle-linux.rpm" download>.rpm</a></small></div>
+      <div class="bx" data-so="ios"><a class="bx-main" href="../"><b>iPhone e iPad</b><span>Safari → Partilhar → Adicionar ao ecrã principal</span></a></div>
     </div>
-    <p class="nota" style="text-align:center">Todas as versões em <a href="https://github.com/marloon-dev/total-controle/releases/latest" style="text-decoration:underline">github.com/marloon-dev/total-controle</a>.</p>
+    <p class="nota" style="text-align:center;margin-top:24px">Todas as versões em <a href="https://github.com/marloon-dev/total-controle/releases/latest" style="text-decoration:underline">github.com/marloon-dev/total-controle</a>.</p>
   </div>
 </section>
 
@@ -342,6 +348,11 @@ const abrir = (v) => { mm.hidden = !v; mb.setAttribute('aria-expanded', String(v
 mb.addEventListener('click', () => abrir(mm.hidden));
 mm.addEventListener('click', (e) => { if (e.target.closest('a')) abrir(false); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') abrir(false); });
+// Destaca o download do sistema de quem visita
+const ua = navigator.userAgent, plat = navigator.userAgentData?.platform || navigator.platform || '';
+const so = /android/i.test(ua) ? 'android' : /iphone|ipad|ipod/i.test(ua) || (/mac/i.test(plat) && navigator.maxTouchPoints > 1) ? 'ios'
+  : /mac/i.test(plat) ? 'mac' : /win/i.test(plat) ? 'windows' : /linux/i.test(plat) ? 'linux' : '';
+document.querySelector(`.bx[data-so="${so}"]`)?.classList.add('seu');
 matchMedia('(min-width: 1101px)').addEventListener('change', (e) => { if (e.matches) abrir(false); });
 </script>
 </body>
