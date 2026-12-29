@@ -26,6 +26,10 @@ const meta = (r) => { const m = MENU.find((x) => x[0] === r); return m ? [m[1], 
 const DIAS_SEM = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 const MESES_L = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const iniciais = (n) => String(n || '?').trim().split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase() || '?';
+// Foto da conta Google (se houver); se não carregar (sem internet, foto removida), ficam as iniciais.
+const avatar = (s) => esc(iniciais(s.nome)) + (/^https:\/\/[\w.-]+\.googleusercontent\.com\//.test(s.foto || '')
+  ? `<img class="av-img" src="${esc(s.foto)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : '');
+document.addEventListener('error', (e) => { if (e.target.classList?.contains('av-img')) e.target.remove(); }, true);
 
 const loaders = {
   inicio: () => import('./pages/inicio.js'),
@@ -72,7 +76,7 @@ function shell() {
         ${[...MENU.slice(-2), ['definicoes', 'Definições', 'definicoes']].filter(([r]) => pode(r)).map(([r, l, i]) => `<a href="#/${r}" data-r="${r}">${icon(i, 19)}<span>${l}</span></a>`).join('')}</div>
       <div class="side-foot">
         <div class="help-card"><span class="help-ic">${icon('sparkles', 16)}</span><b>Precisa de ajuda?</b><small>Estamos aqui para si.</small><a href="#/ajuda">Aceder ao suporte ${icon('arrow', 13)}</a></div>
-        <a class="profile" href="#/definicoes"><span class="av">${esc(iniciais(s.nome))}</span><span class="grow"><b>${esc(s.nome)}</b><small>${esc(s.email)}</small></span>${icon('more', 18)}</a>
+        <a class="profile" href="#/definicoes"><span class="av">${avatar(s)}</span><span class="grow"><b>${esc(s.nome)}</b><small>${esc(s.email)}</small></span>${icon('more', 18)}</a>
       </div>
     </nav>
     <div class="main-area">
@@ -83,7 +87,7 @@ function shell() {
           <button class="sync" id="sync" data-e="parado" title="Sincronização com o Google Drive"><i></i><span>Drive</span></button>
           <button class="icon-btn" id="themeSw"></button>
           <span class="h-div"></span>
-          <a class="top-av" href="#/definicoes" title="${esc(s.nome)}">${esc(iniciais(s.nome))}</a>
+          <a class="top-av" href="#/definicoes" title="${esc(s.nome)}">${avatar(s)}</a>
         </div>
       </header>
       <div class="content">
